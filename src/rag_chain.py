@@ -1,10 +1,5 @@
-from operator import itemgetter
-
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import (
-    RunnableParallel,
-    RunnableLambda
-)
+from langchain_core.runnables import RunnableParallel
 from langchain_core.output_parsers import StrOutputParser
 
 
@@ -43,7 +38,7 @@ Content:
 # =====================================================
 # Build RAG Chain
 # =====================================================
-def build_chain(retriever, llm):
+def build_chain(llm):
 
     # ---------------------------------
     # Prompt
@@ -88,20 +83,13 @@ Context:
     )
 
     # ---------------------------------
-    # Retrieve context from FAISS
+    # Pass the context retrieved by Streamlit into the prompt.
     # ---------------------------------
     parallel = RunnableParallel(
         {
-            "context":
-                itemgetter("question")
-                | retriever
-                | RunnableLambda(format_docs),
-
-            "question":
-                itemgetter("question"),
-
-            "history":
-                itemgetter("history")
+            "context": lambda values: values["context"],
+            "question": lambda values: values["question"],
+            "history": lambda values: values["history"],
         }
     )
 

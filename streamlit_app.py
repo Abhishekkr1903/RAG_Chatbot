@@ -1,16 +1,6 @@
 import streamlit as st
 
 # =====================================================
-# Project Imports
-# =====================================================
-from src.loader import load_uploaded_pdf
-from src.model import get_embeddings, get_llm
-from src.vectorstore import create_vectorstore
-from src.rag_chain import build_chain
-from src.history_aware_retriever import rewrite_question
-
-
-# =====================================================
 # Page Configuration
 # =====================================================
 st.set_page_config(
@@ -42,6 +32,16 @@ if uploaded_file is None:
     )
 
     st.stop()
+
+
+# =====================================================
+# Load project dependencies only after the user uploads a PDF
+# =====================================================
+from src.loader import load_uploaded_pdf
+from src.model import get_embeddings, get_llm
+from src.vectorstore import create_vectorstore
+from src.rag_chain import build_chain, format_docs
+from src.history_aware_retriever import rewrite_question
 
 
 # =====================================================
@@ -117,10 +117,7 @@ def load_rag(uploaded_file):
     # ---------------------------------
     # Build RAG Chain
     # ---------------------------------
-    chain = build_chain(
-        retriever,
-        llm
-    )
+    chain = build_chain(llm)
 
     return chain, retriever
 
@@ -140,7 +137,11 @@ with st.spinner(
 # =====================================================
 # Gemini used for Question Rewriting
 # =====================================================
-llm = get_llm()
+@st.cache_resource
+def load_llm():
+    return get_llm()
+
+llm = load_llm()
 
 
 # =====================================================
@@ -204,10 +205,13 @@ if question:
     # What are examples of Logistic
     # Regression?
     # ---------------------------------
-    standalone_question = rewrite_question(
-        llm,
-        question,
-        st.session_state.messages
+    # Rewriting needs a prior exchange; for the first turn use the user's
+    # string directly. Gemini may return structured content blocks, so the
+    # helper always normalizes its output to plain text.
+    history = st.session_state.messages[:-1]
+    standalone_question = (
+        rewrite_question(llm, question, history)
+        if history else question
     )
 
     st.session_state.standalone_question = (
@@ -235,7 +239,9 @@ if question:
                 standalone_question,
 
             "history":
-                st.session_state.messages
+                st.session_state.messages[:-1],
+
+            "context": format_docs(retrieved_docs)
         }
     )
 

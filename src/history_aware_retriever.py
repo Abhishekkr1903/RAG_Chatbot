@@ -38,4 +38,15 @@ def rewrite_question(llm, question, history):
         }
     )
 
-    return response.content
+    content = response.content
+    if isinstance(content, str):
+        return content.strip() or question
+    if isinstance(content, list):
+        # Gemini can return text as a list of content blocks.
+        text = "".join(
+            block if isinstance(block, str) else block.get("text", "")
+            for block in content
+            if isinstance(block, str) or isinstance(block, dict)
+        ).strip()
+        return text or question
+    return str(content).strip() or question

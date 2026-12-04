@@ -16,7 +16,7 @@ The system uses LangChain, FAISS, HuggingFace Embeddings, and Google Gemini to r
 
 ✅ Local Embeddings using Sentence Transformers
 
-✅ Gemini 2.5 Flash for Answer Generation
+✅ Gemini 3.8 Flash for Answer Generation
 
 ✅ Source Page Tracking
 
@@ -88,7 +88,7 @@ FAISS Vector Store
 History-Aware Retrieval
         │
         ▼
-Gemini 2.5 Flash
+Gemini 3.8 Flash
         │
         ▼
 Answer Generation
@@ -105,6 +105,8 @@ Streamlit Chat UI
 RAG_Pdf_reader/
 │
 ├── streamlit_app.py
+├── app.py
+├── cli_app.py
 │
 ├── src/
 │   ├── loader.py
@@ -134,7 +136,7 @@ RAG_Pdf_reader/
 
 ## LLM
 
-* Gemini 2.5 Flash
+* Gemini 3.8 Flash
 
 ## Embeddings
 
@@ -191,6 +193,16 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+## Run the Streamlit App
+
+On Windows, run Streamlit with the project virtual environment so it can use the installed dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+You can also start the app by running `run_app.bat` from the project folder.
+
 ---
 
 ## Configure Gemini API Key
@@ -210,13 +222,19 @@ https://aistudio.google.com/app/apikey
 # 🚀 Run Application
 
 ```bash
-python -m streamlit run streamlit_app.py
+python -m streamlit run app.py
 ```
 
 Open your browser:
 
 ```text
 http://localhost:8501
+```
+
+For the terminal-only chat instead, run:
+
+```bash
+python cli_app.py
 ```
 
 ---
@@ -343,20 +361,27 @@ pip install pypdf
 
 ---
 
-## Streamlit Using Wrong Environment
+## Terminal Output or Blank Streamlit Page
 
-Always run:
-
-```bash
-python -m streamlit run streamlit_app.py
-```
-
-instead of:
+Start the web interface with:
 
 ```bash
-streamlit run streamlit_app.py
+python -m streamlit run app.py
 ```
 
+The terminal-only chat is a separate program:
+
+```bash
+python cli_app.py
+```
+
+If Streamlit prints repeated `torchvision` import traces while inspecting installed packages, disable its file watcher:
+
+```bash
+python -m streamlit run app.py --server.fileWatcherType none
+```
+
+This disables automatic reload when source files change.
 ---
 
 ## Missing Torch Dependencies
