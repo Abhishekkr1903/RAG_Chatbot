@@ -12,4 +12,5 @@ pypdf
 
 python-dotenv
 
-langchain-huggingfacetorchvision
+langchain-huggingface
+torchvision

@@ -90,6 +90,12 @@ def create_vectorstore(
         f"Total chunks: {len(splits)}"
     )
 
+    if not splits:
+        raise ValueError(
+            "No text could be extracted from this PDF. "
+            "It may be a scanned document that needs OCR."
+        )
+
     vectorstore = FAISS.from_documents(
         splits,
         embeddings

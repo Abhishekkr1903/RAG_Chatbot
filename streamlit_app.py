@@ -64,9 +64,9 @@ if "current_pdf" not in st.session_state:
 # If User Uploads New PDF
 # Clear Old Chat History
 # =====================================================
-if st.session_state.current_pdf != uploaded_file.name:
+if st.session_state.current_pdf != uploaded_file.file_id:
 
-    st.session_state.current_pdf = uploaded_file.name
+    st.session_state.current_pdf = uploaded_file.file_id
 
     st.session_state.messages = []
 
@@ -78,7 +78,7 @@ if st.session_state.current_pdf != uploaded_file.name:
 # =====================================================
 # Load RAG Components
 # =====================================================
-@st.cache_resource
+@st.cache_resource(max_entries=5)
 def load_rag(uploaded_file):
 
     # ---------------------------------
@@ -129,9 +129,13 @@ with st.spinner(
     "Processing PDF..."
 ):
 
-    chain, retriever = load_rag(
-        uploaded_file
-    )
+    try:
+        chain, retriever = load_rag(
+            uploaded_file
+        )
+    except Exception as error:
+        st.error(f"Could not process this PDF: {error}")
+        st.stop()
 
 
 # =====================================================
@@ -209,40 +213,37 @@ if question:
     # string directly. Gemini may return structured content blocks, so the
     # helper always normalizes its output to plain text.
     history = st.session_state.messages[:-1]
-    standalone_question = (
-        rewrite_question(llm, question, history)
-        if history else question
-    )
+
+    try:
+        with st.spinner("Thinking..."):
+            standalone_question = (
+                rewrite_question(llm, question, history)
+                if history else question
+            )
+
+            retrieved_docs = retriever.invoke(
+                standalone_question
+            )
+
+            answer = chain.invoke(
+                {
+                    "question": standalone_question,
+                    "history": history,
+                    "context": format_docs(retrieved_docs)
+                }
+            )
+    except Exception as error:
+        # Drop the unanswered question so it does not pollute the history.
+        st.session_state.messages.pop()
+        st.error(f"Could not answer the question: {error}")
+        st.stop()
 
     st.session_state.standalone_question = (
         standalone_question
     )
 
-    # ---------------------------------
-    # Retrieve Documents
-    # Used For Debugging
-    # ---------------------------------
-    retrieved_docs = retriever.invoke(
-        standalone_question
-    )
-
     st.session_state.retrieved_docs = (
         retrieved_docs
-    )
-
-    # ---------------------------------
-    # Run RAG Chain
-    # ---------------------------------
-    answer = chain.invoke(
-        {
-            "question":
-                standalone_question,
-
-            "history":
-                st.session_state.messages[:-1],
-
-            "context": format_docs(retrieved_docs)
-        }
     )
 
     # ---------------------------------
@@ -325,6 +326,5 @@ if st.session_state.retrieved_docs:
         st.sidebar.text_area(
             label=f"Chunk {idx}",
             value=doc.page_content[:500],
-            height=150,
-            key=f"chunk_{idx}"
+            height=150
         )

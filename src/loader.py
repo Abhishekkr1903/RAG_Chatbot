@@ -37,11 +37,16 @@ def load_uploaded_pdf(uploaded_file):
 
         temp_pdf_path = tmp_file.name
 
-    # Load PDF
-    loader = PyPDFLoader(
-        temp_pdf_path
-    )
+    # Load PDF, then always remove the temporary copy
+    try:
+        docs = PyPDFLoader(temp_pdf_path).load()
+    finally:
+        Path(temp_pdf_path).unlink(missing_ok=True)
 
-    docs = loader.load()
+    # Show the uploaded name instead of the temp path, and 1-based page
+    # numbers (pypdf counts from 0), since the LLM cites both.
+    for doc in docs:
+        doc.metadata["source"] = uploaded_file.name
+        doc.metadata["page"] = doc.metadata["page"] + 1
 
     return docs

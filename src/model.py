@@ -6,7 +6,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 load_dotenv()
 
 def get_embeddings():
-    from langchain_community.embeddings import HuggingFaceEmbeddings
+    from langchain_huggingface import HuggingFaceEmbeddings
 
     model_name = "sentence-transformers/all-MiniLM-L6-v2"
 
@@ -27,7 +27,6 @@ def get_embeddings():
 def get_llm():
 
     return ChatGoogleGenerativeAI(
-        model="gemini-3.8-flash",
-        
+        model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
         temperature=0
     )

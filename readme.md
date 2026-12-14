@@ -106,7 +106,6 @@ RAG_Pdf_reader/
 │
 ├── streamlit_app.py
 ├── app.py
-├── cli_app.py
 │
 ├── src/
 │   ├── loader.py
@@ -201,8 +200,6 @@ On Windows, run Streamlit with the project virtual environment so it can use the
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-You can also start the app by running `run_app.bat` from the project folder.
-
 ---
 
 ## Configure Gemini API Key
@@ -217,6 +214,12 @@ Get your API key from:
 
 https://aistudio.google.com/app/apikey
 
+Optionally choose a different Gemini model (default `gemini-3.8-flash`):
+
+```env
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
 ---
 
 # 🚀 Run Application
@@ -229,12 +232,6 @@ Open your browser:
 
 ```text
 http://localhost:8501
-```
-
-For the terminal-only chat instead, run:
-
-```bash
-python cli_app.py
 ```
 
 ---
@@ -367,12 +364,6 @@ Start the web interface with:
 
 ```bash
 python -m streamlit run app.py
-```
-
-The terminal-only chat is a separate program:
-
-```bash
-python cli_app.py
 ```
 
 If Streamlit prints repeated `torchvision` import traces while inspecting installed packages, disable its file watcher:
